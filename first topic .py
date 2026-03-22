@@ -1,0 +1,5 @@
+print("hi sir what's your name?")
+name=input("My name's ")
+print(name + " hello wellcome" )
+input("how are you today? , i'm  " )
+x=print("So great!!")

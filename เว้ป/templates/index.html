@@ -1,0 +1,921 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Architectural Ledger - Dashboard</title>
+    <!-- ใช้ฟอนต์ Prompt -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- ไอคอนสวยๆ จาก Boxicons -->
+    <link href='https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css' rel='stylesheet'>
+    <style>
+        :root {
+            --bg-body: #F4F7FB;
+            --bg-sidebar: #FFFFFF;
+            --bg-card: #FFFFFF;
+            --color-primary: #17223B;
+            --color-secondary: #0A3A26; /* สีเขียวเข้ม banner ด้านล่าง */
+            --color-success: #3BA97A; /* สีเขียวสำหรับกราฟและปุ่ม */
+            --color-text-main: #202224;
+            --color-text-muted: #8E94A4;
+            --color-border: #E2E7ED;
+            --border-radius: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Prompt', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--color-text-main);
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* ------------------ Sidebar ------------------ */
+        .sidebar {
+            width: 250px;
+            background-color: var(--bg-sidebar);
+            display: flex;
+            flex-direction: column;
+            border-right: 1px solid var(--color-border);
+            padding: 30px 0;
+            z-index: 10;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            padding: 0 24px 40px;
+            gap: 12px;
+        }
+
+        .logo-icon {
+            width: 36px;
+            height: 36px;
+            background-color: var(--color-primary);
+            color: white;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .logo-text h2 {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--color-primary);
+            line-height: 1.2;
+        }
+
+        .logo-text p {
+            font-size: 11px;
+            color: var(--color-text-muted);
+        }
+
+        .nav-menu {
+            list-style: none;
+            flex: 1;
+        }
+
+        .nav-item {
+            margin-bottom: 5px;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 14px 24px;
+            color: var(--color-text-muted);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            gap: 12px;
+            transition: all 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .nav-link i {
+            font-size: 20px;
+        }
+
+        .nav-link:hover, .nav-item.active .nav-link {
+            color: var(--color-success);
+            background-color: rgba(59, 169, 122, 0.05); /* สีเขียวอ่อนๆ เวลา hover */
+        }
+
+        .nav-item.active .nav-link {
+            border-left-color: var(--color-success);
+        }
+
+        .new-investment-btn {
+            margin: 20px 24px;
+            background-color: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 14px;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .new-investment-btn:hover {
+            background-color: #0f172a;
+        }
+
+        .sidebar-bottom {
+            padding: 0 0 10px 0;
+            margin-top: auto;
+        }
+
+        /* ------------------ Main Content ------------------ */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        /* -------- Header -------- */
+        .header {
+            height: 80px;
+            background-color: var(--bg-body);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 40px;
+        }
+
+        .search-bar {
+            position: relative;
+            width: 380px;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 12px 16px 12px 40px;
+            border-radius: 20px;
+            border: none;
+            background-color: #FFFFFF;
+            font-size: 13px;
+            color: var(--color-text-main);
+            outline: none;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+        }
+
+        .search-bar i {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--color-text-muted);
+            font-size: 18px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .icon-btn {
+            position: relative;
+            color: var(--color-text-muted);
+            font-size: 22px;
+            cursor: pointer;
+        }
+
+        .icon-btn .badge {
+            position: absolute;
+            top: -2px;
+            right: 0px;
+            width: 8px;
+            height: 8px;
+            background-color: #EF4444;
+            border-radius: 50%;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            border-left: 1px solid var(--color-border);
+            padding-left: 20px;
+        }
+
+        .user-info {
+            text-align: right;
+        }
+
+        .user-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--color-text-main);
+        }
+
+        .user-info p {
+            font-size: 12px;
+            color: var(--color-text-muted);
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background-color: #E2E8F0;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #A0AEC0;
+            overflow: hidden;
+            font-size: 20px;
+        }
+
+        /* ------------------ Dashboard Grid ------------------ */
+        .dashboard {
+            padding: 20px 40px 40px;
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            grid-gap: 24px;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.02);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* -------- อะไหล่การ์ด 1: Portfolio (ซ้ายบน) -------- */
+        .portfolio-card {
+            background-color: var(--color-primary);
+            color: white;
+            justify-content: space-between;
+        }
+
+        .portfolio-card::after {
+            content: '';
+            position: absolute;
+            right: -80px;
+            bottom: -80px;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0) 65%);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .portfolio-header {
+            margin-bottom: 30px;
+        }
+
+        .portfolio-header h3 {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 12px;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .portfolio-amount {
+            font-size: 38px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            letter-spacing: 0.5px;
+        }
+
+        .portfolio-growth {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .growth-badge {
+            background-color: rgba(59, 169, 122, 0.2);
+            color: #4ADE80;
+            padding: 6px 12px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+        }
+
+        .portfolio-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1;
+            margin-top: auto;
+        }
+
+        .avatar-group {
+            display: flex;
+            align-items: center;
+        }
+
+        .avatar-group .avatar-sm {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background-color: #E2E8F0;
+            border: 2px solid var(--color-primary);
+            margin-left: -12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            font-weight: 600;
+            color: white;
+            background-color: #2D3748;
+            overflow: hidden;
+        }
+        
+        .avatar-group .avatar-sm:first-child { margin-left: 0; }
+        .avatar-group .avatar-sm img { width: 100%; height: 100%; object-fit: cover; }
+
+        .pay-btn {
+            background-color: #386A53;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .pay-btn:hover {
+            background-color: var(--color-success);
+        }
+
+        /* -------- อะไหล่การ์ด 2: Saving Status (ขวาบน) -------- */
+        .saving-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .saving-card p.subtitle {
+            font-size: 13px;
+            color: var(--color-text-muted);
+            margin-bottom: 35px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 12px;
+            font-size: 13px;
+            color: var(--color-text-muted);
+        }
+
+        .progress-header .percent {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--color-success);
+            line-height: 1;
+        }
+
+        .progress-bar-bg {
+            height: 10px;
+            background-color: #F3F4F6;
+            border-radius: 5px;
+            margin-bottom: 35px;
+            position: relative;
+        }
+
+        .progress-bar-fill {
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            background-color: var(--color-success);
+            border-radius: 5px;
+            width: 72%;
+        }
+
+        .saving-details {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: auto;
+        }
+
+        .saving-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+        }
+
+        .saving-row .label { color: var(--color-text-muted); }
+        .saving-row .value { font-weight: 600; }
+        .saving-row.remaining .value { color: #A0AEC0; font-weight: 500; }
+
+        /* -------- อะไหล่การ์ด 3: Growth Chart (ซ้ายล่าง) -------- */
+        .growth-card {
+            min-height: 320px;
+        }
+
+        .card-header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 30px;
+        }
+
+        .growth-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .growth-card p.subtitle {
+            font-size: 13px;
+            color: var(--color-text-muted);
+        }
+
+        .time-toggle {
+            display: flex;
+            background-color: #F3F4F6;
+            border-radius: 6px;
+            padding: 4px;
+        }
+
+        .time-btn {
+            padding: 6px 14px;
+            border: none;
+            background: transparent;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--color-text-muted);
+            cursor: pointer;
+            border-radius: 4px;
+        }
+
+        .time-btn.active {
+            background-color: white;
+            color: var(--color-text-main);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .chart-placeholder {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            padding-bottom: 25px;
+            margin-top: 10px;
+        }
+        
+        .chart-svg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: calc(100% - 30px);
+        }
+
+        .x-axis {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            font-size: 12px;
+            color: var(--color-text-muted);
+        }
+
+        /* -------- อะไหล่การ์ด 4: Recent Transactions (ขวาล่าง) -------- */
+        .recent-card h3 {
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .view-all {
+            font-size: 13px;
+            color: var(--color-text-main);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .transaction-list {
+            display: flex;
+            flex-direction: column;
+            gap: 22px;
+            margin-top: 10px;
+        }
+
+        .transaction-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .tx-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .tx-avatar {
+            width: 42px;
+            height: 42px;
+            background-color: #F3F4F6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #A0AEC0;
+            font-size: 18px;
+        }
+
+        .tx-info h4 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .tx-info p {
+            font-size: 11px;
+            color: var(--color-text-muted);
+        }
+
+        .tx-right {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 6px;
+        }
+
+        .tx-amount {
+            font-size: 14px;
+            font-weight: 700;
+        }
+
+        .tx-status {
+            font-size: 10px;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+        }
+
+        .status-paid {
+            background-color: #D1FAE5; /* สีเขียวอ่อนแบบ Tailwind */
+            color: #059669;
+        }
+
+        .status-pending {
+            background-color: #F3F4F6;
+            color: #6B7280;
+        }
+
+        /* -------- Bottom Banner -------- */
+        .bottom-banner {
+            grid-column: 1 / -1; /* กินพื้นที่เต็มความกว้าง */
+            background-color: var(--color-secondary);
+            border-radius: var(--border-radius);
+            padding: 24px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .banner-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .banner-icon {
+            width: 48px;
+            height: 48px;
+            background-color: rgba(0,0,0,0.25);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #6EE7B7;
+        }
+
+        .banner-text h3 {
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .banner-text p {
+            font-size: 13px;
+            color: rgba(255,255,255,0.8);
+        }
+
+        .banner-btn {
+            background-color: #6EE7B7;
+            color: var(--color-secondary);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.3s;
+            box-shadow: 0 4px 10px rgba(110, 231, 183, 0.2);
+        }
+
+        .banner-btn:hover {
+            background-color: #A7F3D0;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- แถบด้านข้าง Sidebar -->
+    <aside class="sidebar">
+        <div class="logo-section">
+            <div class="logo-icon">
+                <i class='bx bxs-bank'></i>
+            </div>
+            <div class="logo-text">
+                <h2>Architectural<br>Ledger</h2>
+                <p>Premium Asset<br>Management</p>
+            </div>
+        </div>
+
+        <ul class="nav-menu">
+            <li class="nav-item active">
+                <a href="#" class="nav-link">
+                    <i class='bx bxs-grid-alt'></i> Portfolio
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link">
+                    <i class='bx bxs-group'></i> Members
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link">
+                    <i class='bx bx-qr-scan'></i> Payments
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link">
+                    <i class='bx bx-history'></i> History
+                </a>
+            </li>
+        </ul>
+
+        <button class="new-investment-btn">
+            <i class='bx bx-plus-circle'></i> New Investment
+        </button>
+
+        <ul class="nav-menu sidebar-bottom">
+            <li class="nav-item">
+                <a href="#" class="nav-link">
+                    <i class='bx bx-help-circle'></i> Support
+                </a>
+            </li>
+            <li class="nav-item">
+                <a href="#" class="nav-link">
+                    <i class='bx bx-log-out'></i> Sign Out
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- ส่วนเนื้อหาหลัก Main Content -->
+    <main class="main-content">
+        <!-- แถบด้านบน Header -->
+        <header class="header">
+            <div class="search-bar">
+                <i class='bx bx-search'></i>
+                <input type="text" placeholder="ค้นหาข้อมูลสมาชิก หรือรายการ...">
+            </div>
+
+            <div class="header-actions">
+                <div class="icon-btn">
+                    <i class='bx bxs-bell'></i>
+                    <div class="badge"></div>
+                </div>
+                <div class="icon-btn">
+                    <i class='bx bxs-cog'></i>
+                </div>
+                
+                <div class="user-profile">
+                    <div class="user-info">
+                        <h4>Executive User</h4>
+                        <p>Portfolio Manager</p>
+                    </div>
+                    <div class="avatar">
+                        <i class='bx bxs-user'></i>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- พื้นที่ส่วนเนื้อหา Dashboard -->
+        <div class="dashboard">
+            
+            <!-- การ์ดที่ 1: พอร์ตการลงทุนรวม -->
+            <div class="card portfolio-card">
+                <div class="portfolio-header">
+                    <h3>พอร์ตการลงทุนรวม</h3>
+                    <div class="portfolio-amount">฿ 14,842,900.50</div>
+                    <div class="portfolio-growth">
+                        <div class="growth-badge">
+                            <i class='bx bx-trending-up'></i> +12.4%
+                        </div>
+                        <span>เทียบกับไตรมาสที่แล้ว</span>
+                    </div>
+                </div>
+
+                <div class="portfolio-footer">
+                    <div class="avatar-group">
+                        <div class="avatar-sm"><img src="https://i.pravatar.cc/100?img=68" alt="a1"></div>
+                        <div class="avatar-sm"><img src="https://i.pravatar.cc/100?img=47" alt="a2"></div>
+                        <div class="avatar-sm"><img src="https://i.pravatar.cc/100?img=12" alt="a3"></div>
+                        <div class="avatar-sm">+18</div>
+                    </div>
+                    <!-- เชื่อมไปที่ payment.html ของเดิมที่มีอยู่ -->
+                    <a href="/payment" style="text-decoration:none;">
+                        <button class="pay-btn">จ่ายเงินพอร์ตประจำเดือน <i class='bx bx-right-arrow-alt' style="font-size: 18px; margin-left: 4px;"></i></button>
+                    </a>
+                </div>
+            </div>
+
+            <!-- การ์ดที่ 2: สถานะการออมประจำเดือน -->
+            <div class="card saving-card">
+                <h3>สถานะการออมประจำเดือน</h3>
+                <p class="subtitle">เป้าหมายรวมเดือน พฤษภาคม 2567</p>
+
+                <div class="progress-header">
+                    <span>ความคืบหน้า</span>
+                    <span class="percent">72%</span>
+                </div>
+                <div class="progress-bar-bg">
+                    <div class="progress-bar-fill"></div>
+                </div>
+
+                <div class="saving-details">
+                    <div class="saving-row">
+                        <span class="label">เก็บรวบรวมแล้ว</span>
+                        <span class="value">฿ 820,000</span>
+                    </div>
+                    <div class="saving-row remaining">
+                        <span class="label">คงเหลือเป้าหมาย</span>
+                        <span class="value">฿ 320,000</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- การ์ดที่ 3: อัตราการเติบโต -->
+            <div class="card growth-card">
+                <div class="card-header-flex">
+                    <div>
+                        <h3>อัตราการเติบโต</h3>
+                        <p class="subtitle">วิเคราะห์ผลกำไรย้อนหลัง 6 เดือน</p>
+                    </div>
+                    <div class="time-toggle">
+                        <button class="time-btn active">6M</button>
+                        <button class="time-btn">1Y</button>
+                        <button class="time-btn">All</button>
+                    </div>
+                </div>
+
+                <div class="chart-placeholder">
+                    <!-- จำลองกราฟเส้นด้วย SVG -->
+                    <svg class="chart-svg" viewBox="0 0 100 50" preserveAspectRatio="none">
+                        <defs>
+                            <linearGradient id="chartGradient" x1="0%" y1="0%" x2="0%" y2="100%">
+                                <stop offset="0%" stop-color="rgba(59, 169, 122, 0.25)" />
+                                <stop offset="100%" stop-color="rgba(59, 169, 122, 0)" />
+                            </linearGradient>
+                        </defs>
+                        <!-- Area พื้นหลังกราฟ -->
+                        <path d="M0,45 C15,42 20,38 35,40 C45,41 50,30 60,32 C75,35 80,22 90,26 C95,28 98,16 100,15 L100,50 L0,50 Z" fill="url(#chartGradient)"></path>
+                        <!-- Line เส้นกราฟ -->
+                        <path d="M0,45 C15,42 20,38 35,40 C45,41 50,30 60,32 C75,35 80,22 90,26 C95,28 98,16 100,15" fill="none" stroke="#2D8659" stroke-width="1.2" stroke-linecap="round"></path>
+                        <!-- จุดสุดท้ายของกราฟ -->
+                        <circle cx="100" cy="15" r="2" fill="#2D8659"></circle>
+                    </svg>
+
+                    <div class="x-axis">
+                        <span>ม.ค.</span>
+                        <span>ก.พ.</span>
+                        <span>มี.ค.</span>
+                        <span>เม.ย.</span>
+                        <span>พ.ค.</span>
+                        <span>มิ.ย.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- การ์ดที่ 4: รายการล่าสุด -->
+            <div class="card recent-card">
+                <div class="card-header-flex" style="margin-bottom: 20px;">
+                    <h3>รายการล่าสุด</h3>
+                    <a href="#" class="view-all">ดูทั้งหมด</a>
+                </div>
+
+                <div class="transaction-list">
+                    <div class="transaction-item">
+                        <div class="tx-left">
+                            <div class="tx-avatar"><i class='bx bxs-user'></i></div>
+                            <div class="tx-info">
+                                <h4>วิภาวี พรหมคุณ</h4>
+                                <p>22 พฤษภาคม 2567 • 14:30</p>
+                            </div>
+                        </div>
+                        <div class="tx-right">
+                            <div class="tx-amount">฿ 25,000</div>
+                            <div class="tx-status status-paid">PAID</div>
+                        </div>
+                    </div>
+
+                    <div class="transaction-item">
+                        <div class="tx-left">
+                            <div class="tx-avatar"><i class='bx bxs-user'></i></div>
+                            <div class="tx-info">
+                                <h4>ธนากร สุขใจ</h4>
+                                <p>21 พฤษภาคม 2567 • 09:12</p>
+                            </div>
+                        </div>
+                        <div class="tx-right">
+                            <div class="tx-amount">฿ 15,000</div>
+                            <div class="tx-status status-pending">PENDING</div>
+                        </div>
+                    </div>
+
+                    <div class="transaction-item">
+                        <div class="tx-left">
+                            <div class="tx-avatar"><i class='bx bxs-user'></i></div>
+                            <div class="tx-info">
+                                <h4>อลิสา นามดี</h4>
+                                <p>20 พฤษภาคม 2567 • 18:45</p>
+                            </div>
+                        </div>
+                        <div class="tx-right">
+                            <div class="tx-amount">฿ 42,000</div>
+                            <div class="tx-status status-paid">PAID</div>
+                        </div>
+                    </div>
+
+                    <div class="transaction-item">
+                        <div class="tx-left">
+                            <div class="tx-avatar"><i class='bx bxs-user'></i></div>
+                            <div class="tx-info">
+                                <h4>กิตติพงษ์ ยิ้มเจริญ</h4>
+                                <p>19 พฤษภาคม 2567 • 11:20</p>
+                            </div>
+                        </div>
+                        <div class="tx-right">
+                            <div class="tx-amount">฿ 10,000</div>
+                            <div class="tx-status status-paid">PAID</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- การ์ดที่ 5 (ล่างสุด): แบนเนอร์โอกาสการลงทุน -->
+            <div class="bottom-banner">
+                <div class="banner-left">
+                    <div class="banner-icon">
+                        <i class='bx bx-bulb'></i>
+                    </div>
+                    <div class="banner-text">
+                        <h3>โอกาสการลงทุนใหม่</h3>
+                        <p>มีสินทรัพย์ประเภทอสังหาริมทรัพย์ใหม่ที่สอดคล้องกับกลยุทธ์ของคุณในขณะนี้</p>
+                    </div>
+                </div>
+                <button class="banner-btn">ตรวจสอบโอกาส</button>
+            </div>
+
+        </div>
+    </main>
+</body>
+</html>
